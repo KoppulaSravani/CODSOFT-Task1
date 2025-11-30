@@ -1,0 +1,72 @@
+import pickle, os
+
+FILE = "contacts.pkl"
+
+def load():
+    return pickle.load(open(FILE, "rb")) if os.path.exists(FILE) else []
+
+def save(data):
+    pickle.dump(data, open(FILE, "wb"))
+
+def add(data):
+    print("\n--- Add Contact ---")
+    name = input("Name: ").strip()
+    if not name: 
+        print("Name required."); return
+    data.append({
+        "name": name,
+        "phone": input("Phone: ").strip(),
+        "email": input("Email: ").strip(),
+        "address": input("Address: ").strip()
+    })
+    save(data)
+    print("Contact added!")
+
+def view(data):
+    if not data: return print("No contacts.")
+    print("\n--- Contacts ---")
+    for i, c in enumerate(data, 1):
+        print(f"{i}. {c['name']} - {c['phone']}")
+
+def search(data):
+    q = input("Search by name/phone: ").strip().lower()
+    results = [c for c in data if q in c['name'].lower() or q in c['phone']]
+    if not results: return print("No results.")
+    for c in results:
+        print(f"\nName: {c['name']}\nPhone: {c['phone']}\nEmail: {c['email']}\nAddress: {c['address']}")
+
+def pick(data, action):
+    view(data)
+    if not data: return -1
+    i = input(f"Select contact to {action} (0=cancel): ")
+    return int(i) - 1 if i.isdigit() and 1 <= int(i) <= len(data) else -1
+
+def update(data):
+    i = pick(data, "update")
+    if i < 0: return
+    c = data[i]
+    print("\nLeave blank to keep current.")
+    for field in ["name", "phone", "email", "address"]:
+        new = input(f"{field.capitalize()} ({c[field]}): ").strip()
+        if new: c[field] = new
+    save(data)
+    print("Updated!")
+
+def delete(data):
+    i = pick(data, "delete")
+    if i < 0: return
+    print(f"Deleted: {data[i]['name']}")
+    data.pop(i)
+    save(data)
+
+def main():
+    data = load()
+    while True:
+        print("\n1.Add 2.View 3.Search 4.Update 5.Delete 6.Exit")
+        choice = input("Choose: ")
+        cmds = {'1': add, '2': view, '3': search, '4': update, '5': delete}
+        if choice == '6': break
+        cmds.get(choice, lambda x: print("Invalid"))(data)
+
+if __name__ == "__main__":
+    main()
